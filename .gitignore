@@ -1,0 +1,9 @@
+# Raw data (too large for GitHub)
+data/*.csv
+
+# Power BI binary & project files (only keep dashboard_preview.pdf & PNGs on GitHub)
+*.pbix
+*.pbip
+dashboard..Report/
+dashboard..SemanticModel/
+**/.pbi/

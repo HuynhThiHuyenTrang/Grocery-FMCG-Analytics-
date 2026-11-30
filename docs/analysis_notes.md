@@ -574,52 +574,90 @@ Phân tích hiện tại dựa trên các giá trị quan sát được:
 - 10%
 - 20%
 
-Do đó, Discount Analysis được xem là phân tích mô tả theo observed discount level.
+- Lưu ý: Discount Analysis được xem là phân tích mô tả theo observed discount level; kết quả kiểm tra elasticity thực tế ở `P1_12_RFM_Cohort_Elasticity.sql` bên dưới cho thấy `AvgUnitsPerTransaction` gần như không đổi (`~13.00`) ở mọi mức giảm giá.
 
 ---
 
-## 8. Current Analysis Status
+## 7B. Advanced Analysis: RFM, Cohort & Discount Elasticity (`P1_12_RFM_Cohort_Elasticity.sql`)
+
+### 7B.1 RFM Customer Segmentation (Reference Date: `2018-05-09`)
+
+| CustomerSegment | CustomerCount | CustomerShare | AvgRecencyDays | AvgFrequency | AvgMonetary | TotalRevenue | RevenueShare |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Loyal Customers | 17,673 | 17.90% | 0.52 | 72.23 | 59,327 | 1,048.49M | 24.44% |
+| Standard / Low Engagement | 38,115 | 38.59% | 1.67 | 66.94 | 23,360 | 890.38M | 20.76% |
+| Need Attention | 14,694 | 14.88% | 3.51 | 64.20 | 54,370 | 798.91M | 18.63% |
+| Champions | 8,048 | 8.15% | 0.00 | 76.27 | 72,861 | 586.39M | 13.67% |
+| Recent / Promising | 14,422 | 14.60% | 0.00 | 60.13 | 37,582 | 542.00M | 12.64% |
+| At Risk (High Value) | 5,807 | 5.88% | 3.21 | 75.51 | 72,857 | 423.08M | 9.86% |
+
+### 7B.2 Monthly Cohort Retention (`2018-01` → `2018-05`)
+
+- Toàn bộ `98,759` khách hàng đều phát sinh giao dịch từ `2018-01` (`Month 0 = 100.00%`), duy trì `100.00%` ở `Month 1, 2, 3`, và đạt `99.10%` (`97,866` khách) ở `Month 4` (9 ngày đầu tháng 5).
+
+### 7B.3 Discount Elasticity & Price Tier Check
+
+| Discount | Transactions | Avg Units / Txn | Avg Unit Price | Discount Amount | Derived Revenue | AOV |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0% | 5,353,035 | 13.00 | 50.83 | 0 | 3,537.71M | 660.88 |
+| 10% | 670,318 | 13.02 | 50.79 | 44.33M | 398.98M | 595.21 |
+| 20% | 667,246 | 13.00 | 50.81 | 88.14M | 352.55M | 528.36 |
+
+- Khi phân tách theo 3 phân khúc giá (`Low <25`, `Mid 25-60`, `High >=60`), `AvgUnitsPerTransaction` vẫn giữ nguyên **`~13.00` sản phẩm/đơn** ở tất cả các mức discount → **Xác nhận Discount Cannibalization** (giảm giá không kéo tăng sản lượng giỏ hàng).
+
+---
+
+## 8. Executive Summary & Key Insights
+
+Dựa trên phân tích `6,690,599` giao dịch hợp lệ (`SalesDate IS NOT NULL`, từ `2018-01-01` đến `2018-05-09`) với tổng **Derived Revenue = 4.289 tỷ** (`4,289,241,827.86`), **Units Sold = 87.00 triệu**, và **Overall AOV = 641.08**:
+
+1. **Doanh thu biến động theo tháng nhưng ổn định quanh ~1 tỷ/tháng đầy đủ**: Tháng 3 đạt đỉnh (~`1.032 tỷ`), tháng 2 thấp nhất (~`929 triệu`, do ít ngày hơn), tháng 4 đạt ~`997 triệu`. Tháng 5 mới ghi nhận đến `09/05` (`~300 triệu`).
+2. **Doanh thu phân bổ rộng theo Category và Product (Low Concentration Risk)**:
+   - Top 4 categories (*Confections* `12.85%`, *Meat* `11.38%`, *Poultry* `10.16%`, *Cereals* `9.86%`) đóng góp `44.26%` tổng doanh thu.
+   - Top 20 products chỉ chiếm `8.43%` tổng doanh thu; ngay cả sản phẩm đứng đầu (`Bread - Calabrese Baguette`) cũng chỉ chiếm `0.44%`.
+3. **Mức độ tập trung nội bộ Category khác nhau**: *Shell fish* có Top 3 products chiếm `17.52%` doanh thu category, trong khi *Confections* (category lớn nhất) chỉ phụ thuộc `9.55%` vào Top 3 products.
+4. **Cơ sở khách hàng phân tán cực rộng và tần suất mua cao trong kỳ quan sát**:
+   - Toàn bộ `98,759` customers đều có `36–102` giao dịch trong kỳ (trung bình `67.75` giao dịch/khách hàng; `98.51%` nằm ở nhóm `51–100` giao dịch).
+   - Top 10 customers chỉ đóng góp `0.0280%` tổng doanh thu — không có rủi ro phụ thuộc vào nhóm nhỏ khách hàng lớn.
+5. **Hiệu suất đóng góp giữa 23 nhân viên và các thành phố rất đồng đều**:
+   - Doanh thu của 23 nhân viên dao động sát nhau (`184.35M – 188.17M`); Top 5 chiếm `21.86%`; AOV quanh `644–645`.
+   - 100% doanh thu ghi nhận tại United States; Top 10 cities (dẫn đầu là *Tucson* `48.35M`) chỉ chiếm `10.98%` tổng doanh thu.
+6. **Dấu hiệu Discount Cannibalization (AOV giảm khi tăng mức giảm giá)**:
+   - `80.01%` giao dịch (`82.48%` doanh thu) diễn ra ở mức `0%` discount với AOV = `660.88`.
+   - Nhóm `10%` và `20%` discount có AOV giảm lần lượt xuống `595.21` và `528.36`, đồng thời chiếm tỷ trọng doanh thu thấp hơn tỷ trọng giao dịch (`9.30%` vs `10.02%` ở mức `10%`; `8.22%` vs `9.97%` ở mức `20%`). Tổng giá trị chiết khấu (`Discount Amount`) ước tính lên tới ~`132.47M` (`44.33M` + `88.14M`).
+   - *Lưu ý*: Đây là tương quan mô tả (descriptive association); cần chạy thêm `P1_12_RFM_Cohort_Elasticity.sql` để kiểm tra xem discount có làm tăng số lượng mua/đơn theo từng phân khúc giá hay không.
+7. **Các phát hiện chất lượng dữ liệu (Data Quality Observations)**:
+   - `TotalPrice = 0` trên toàn bộ `6,758,125` dòng; `67,526` dòng (`~1.00%`) bị `NULL` `SalesDate`.
+   - Phát hiện `Colorado` (tên bang) xuất hiện trong `CityName` và một số Product–Category mapping bất thường (VD: `Bread - Calabrese Baguette` → *Dairy*, `Shrimp - 31/40` → *Cereals*).
+
+---
+
+## 9. Business Recommendations & Impact Estimation
+
+1. **Rà soát và tối ưu chính sách Discount (Tránh Discount Cannibalization)**
+   - **Hành động**: Thay vì áp dụng giảm giá `10%–20%` dàn trải, chuyển sang giảm giá có điều kiện (áp dụng theo ngưỡng giá trị đơn hàng tối thiểu `>= 650` hoặc bundle nhiều sản phẩm) và xác nhận lại business rule của trường `Discount` với bộ phận vận hành.
+   - **Tác động kỳ vọng (Ước tính định hướng)**: Nếu thu hẹp phần chiết khấu không tạo thêm sản lượng ở nhóm `10%–20%` (tổng `Discount Amount` hiện tại ~`132.47M`), doanh nghiệp có thể bảo vệ biên doanh thu và kéo AOV nhóm khuyến mãi tiệm cận mức nền `660.88`.
+2. **Thiết kế gói Combo / Cross-sell theo Category chủ lực (Confections, Meat, Poultry, Cereals)**
+   - **Hành động**: Tận dụng Top 4 categories (`44.26%` doanh thu) và nhóm sản phẩm phân tán rộng để tạo các gói bundle theo giỏ hàng thiết yếu, nâng `Units per Transaction` thay vì giảm giá đơn lẻ.
+   - **Tác động kỳ vọng (Ước tính định hướng)**: Tăng AOV bình quân toàn hệ thống (`641.08`) nhờ gia tăng số lượng sản phẩm trên mỗi hóa đơn.
+3. **Phân nhóm & Chăm sóc khách hàng theo RFM (`P1_12_RFM_Cohort_Elasticity.sql`)**
+   - **Hành động**: Vì không có rủi ro tập trung vào Top 10 khách hàng (`0.028%` doanh thu), chương trình giữ chân và upsell cần triển khai theo phân khúc RFM (ưu tiên nhóm *At Risk (High Value)* và *Champions*) và phân biệt nhóm AOV cao (`>1,450`) với nhóm tần suất cao (`>90` giao dịch).
+   - **Tác động kỳ vọng (Ước tính định hướng)**: Giữ ổn định tần suất mua trung bình (`67.75` giao dịch/khách trong ~4.3 tháng) và nâng giá trị đơn hàng ở nhóm mua thường xuyên.
+4. **Chuẩn hóa danh mục theo mức độ tập trung của từng Category**
+   - **Hành động**: Với các category có độ tập trung cao như *Shell fish* (Top 3 chiếm `17.52%`) hoặc *Grain* (`16.69%`), ưu tiên đảm bảo tồn kho và trưng bày cho Top 3 SKU chủ lực; với *Confections* (`9.55%`), quản lý theo độ rộng danh mục (assortment breadth).
+5. **Làm sạch Master Data trước khi báo cáo điều hành chính thức**
+   - **Hành động**: Phối hợp với đội ngũ source system/ERP để sửa `TotalPrice` bị `0`, xử lý `67,526` bản ghi thiếu `SalesDate`, tách/chuẩn hóa `Colorado` khỏi `CityName`, và rà soát lại mapping `CategoryID` của sản phẩm.
+
+---
+
+## 10. Current Analysis Status
 
 ### Completed
-
-- Revenue definition validation
-- Monthly Revenue analysis
-- Gross Sales analysis
-- Units Sold analysis
-- Transaction Count analysis
-- Category Revenue analysis
-- Category Revenue Share analysis
-- Product Revenue analysis
-- Top Product analysis
-- Top 3 Product by Category analysis
-- Product Revenue concentration analysis
-- Customer Revenue analysis
-- Customer Revenue Share analysis
-- Top 10 Customer Revenue Concentration analysis
-- Overall AOV analysis
-- Customer AOV analysis
-- Repeat vs One-time Customer analysis
-- Customer Purchase Frequency analysis
-- Employee Revenue analysis
-- Employee Revenue Concentration analysis
-- Employee AOV analysis
-- Employee Revenue Share analysis
-- Country Revenue analysis
-- City Revenue analysis
-- Top 10 City Revenue Concentration analysis
-- Discount Revenue analysis
-- Discount Transaction Share analysis
-- Discount Revenue Share analysis
-- Discount AOV analysis
+- Data Profiling, PK/FK, Data Dictionary & Revenue Definition Validation (`P1_01`–`P1_04`)
+- Core SQL Analysis: Revenue Trend, Category, Product, Customer, Employee, Geographic, Discount (`P1_05`–`P1_11`)
+- Advanced SQL Script: RFM Segmentation, Monthly Cohort Retention & Discount Elasticity (`P1_12`)
+- Power BI 5-Page Dashboard (`dashboard/dashboard..pbip` & `dashboard/dashboard.pbix`)
+- Business Insights, Recommendations & Documentation (`docs/analysis_notes.md`, `README.md`)
 
 ### Next
-
-- Build Power BI data model
-- Create Power BI KPI cards
-- Create Revenue Trend dashboard
-- Create Category/Product visuals
-- Create Customer/Employee/Geographic visuals
-- Create Discount analysis visual
-- Write final business insights
-- Write business recommendations
-- Prepare README for GitHub
+- Mở `dashboard..pbip` kiểm tra hiển thị cuối cùng, chụp ảnh 5 trang dashboard đưa vào `README.md` và Save As đồng bộ `dashboard.pbix` before pushing to GitHub (xóa các file `.csv` trong `data/` trước khi push).
