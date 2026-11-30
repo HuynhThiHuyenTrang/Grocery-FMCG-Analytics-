@@ -52,7 +52,6 @@ Dữ liệu thô (raw CSV) không được đưa lên GitHub do dung lượng l�
 
 ## Công cụ sử dụng (Tools)
 
-- SQL Server
 - SQL Server Management Studio (SSMS)
 - Excel
 - Power BI
