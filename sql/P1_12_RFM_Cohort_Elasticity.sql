@@ -1,10 +1,8 @@
 USE GrocerySales;
 GO
 
--- ============================================================
 -- Project 1 - Advanced Analysis: RFM, Cohort & Discount Elasticity
 -- Scope: Valid non-null SalesDate records (2018-01-01 to 2018-05-09)
--- ============================================================
 
 
 -- 1. RFM Base Metrics & Scoring (Reference Date = MAX(SalesDate) = 2018-05-09)
